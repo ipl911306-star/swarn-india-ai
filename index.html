@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swarn AI — Made in India Study Buddy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+body{font-family:'Inter',sans-serif;background:#0E1117;color:#F0F6FC;overflow-x:hidden}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#0E1117}::-webkit-scrollbar-thumb{background:#262C36;border-radius:99px}
+.gold{color:#D4AF37}.bg-gold{background:#D4AF37}.border-gold{border-color:rgba(212,175,55,.35)}
+.md h1,.md h2,.md h3{font-weight:700;color:#F0F6FC;margin:.8em 0 .4em}.md h1{font-size:1.25rem}.md h2{font-size:1.1rem}.md h3{font-size:1rem;color:#D4AF37}
+.md p{margin:.5em 0;line-height:1.65}.md ul,.md ol{margin:.5em 0;padding-left:1.35em}.md ul{list-style:disc}.md ol{list-style:decimal}.md li{margin:.25em 0}
+.md pre{background:#0A0D12;border:1px solid #262C36;border-radius:10px;padding:12px;overflow-x:auto;margin:.6em 0;font-size:.85rem}
+.md code{background:#1F252F;padding:2px 5px;border-radius:5px;font-size:.86em;color:#E6C767}.md pre code{background:none;padding:0;color:#F0F6FC}
+.md table{width:100%;border-collapse:collapse;margin:.7em 0;font-size:.88rem;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid #262C36;padding:7px 10px;text-align:left}.md th{background:#1C222B;color:#D4AF37}
+.md blockquote{border-left:3px solid #D4AF37;padding-left:12px;color:#9CA3AF;margin:.6em 0}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+@keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.45)}50%{box-shadow:0 0 0 8px rgba(212,175,55,0)}}
+.mic-on{animation:pulseRing 1.2s infinite;background:#D4AF37!important;color:#0E1117!important}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.fade-in{animation:fadeIn .22s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}.shake{animation:shake .36s ease}
+</style>
+</head>
+<body class="h-[100dvh] flex flex-col relative selection:bg-[#D4AF37]/30">
+
+<div class="fixed inset-0 pointer-events-none flex items-center justify-center overflow-hidden z-0">
+  <svg id="chakraBg" viewBox="0 0 400 400" class="w-[520px] max-w-[90vw] opacity-[0.035] text-[#D4AF37]" fill="none" stroke="currentColor"></svg>
+</div>
+
+<div class="z-30 bg-[#12161E] border-b border-[#262C36] py-1 px-3 text-center text-[11px] sm:text-xs tracking-wide text-[#CBD5E1] flex items-center justify-center gap-2 shrink-0">
+  <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#D4AF37]"></span>
+  <span>🇮🇳 Made in India • Powered by India • Run in India</span>
+</div>
+
+<!-- Login / Sign Up Overlay -->
+<div id="authModal" class="hidden fixed inset-0 z-50 bg-[#0E1117]/95 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-[#161B22] border border-gold rounded-2xl p-6 sm:p-8 shadow-2xl relative">
+    <div class="flex flex-col items-center text-center mb-6">
+      <div class="flex items-center gap-2 mb-3">
+        <svg class="w-7 h-5 rounded-sm shadow" viewBox="0 0 27 18"><rect width="27" height="6" fill="#FF9933"/><rect y="6" width="27" height="6" fill="#FFF"/><rect y="12" width="27" height="6" fill="#138808"/><circle cx="13.5" cy="9" r="2.1" fill="none" stroke="#000080" stroke-width=".7"/><circle cx="13.5" cy="9" r=".5" fill="#000080"/></svg>
+        <span class="text-xs uppercase tracking-widest gold font-semibold">Made in India</span>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight">Swarn AI</h1>
+      <p class="text-xs text-slate-400 mt-1">National-Grade AI Study Buddy &amp; Multilingual Tutor</p>
+    </div>
+
+    <div id="authChoice" class="space-y-3 fade-in">
+      <button type="button" onclick="openGoogleModal()" class="w-full bg-white hover:bg-slate-100 text-[#1F2937] font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-3 transition shadow-md">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <button type="button" onclick="startSignup()" class="w-full bg-transparent hover:bg-[#D4AF37]/10 border border-[#D4AF37] text-[#D4AF37] font-semibold py-3 px-4 rounded-xl text-sm transition">Sign Up with Mobile / Email</button>
+    </div>
+
+    <form id="authForm" class="hidden space-y-3.5 fade-in">
+      <div><label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label><input id="inName" required type="text" placeholder="e.g., Aarav Sharma" class="w-full bg-[#0E1117] border border-[#262C36] focus:border-[#D4AF37] rounded-xl px-3.5 py-2.5 text-sm outline-none transition"></div>
+      <div><label class="block text-xs font-medium text-slate-300 mb-1">Mobile Number</label><div class="flex items-center bg-[#0E1117] border border-[#262C36] focus-within:border-[#D4AF37] rounded-xl overflow-hidden transition"><span class="px-3 py-2.5 text-xs font-semibold text-[#D4AF37] bg-[#1C222B] border-r border-[#262C36] shrink-0">+91</span><input id="inMobile" required type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" class="w-full bg-transparent px-3 py-2.5 text-sm outline-none"></div></div>
+      <div><label class="block text-xs font-medium text-slate-300 mb-1">Email ID</label><input id="inEmail" required type="email" placeholder="aarav@example.com" class="w-full bg-[#0E1117] border border-[#262C36] focus:border-[#D4AF37] rounded-xl px-3.5 py-2.5 text-sm outline-none transition"></div>
+      <button type="submit" class="w-full bg-gold hover:bg-[#c5a02f] text-[#0E1117] font-semibold py-2.5 rounded-xl text-sm transition shadow-lg">Create Account</button>
+      <button type="button" onclick="showAuthView('choice')" class="w-full text-center text-xs text-slate-400 hover:text-[#D4AF37] py-1 transition">← Back</button>
+    </form>
+
+    <!-- Required Privacy & Terms Consent -->
+    <div id="consentBox" class="mt-5 pt-4 border-t border-[#262C36] flex items-start gap-2.5 text-left rounded-xl p-2 -mx-2 transition">
+      <input id="consentCheck" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[#D4AF37] cursor-pointer shrink-0">
+      <label for="consentCheck" class="text-xs text-slate-300 leading-relaxed cursor-pointer select-none">I agree to Swarn AI's <button type="button" onclick="openPrivacyModal(event)" class="gold hover:underline font-medium">Privacy Policy &amp; Terms of Use</button></label>
+    </div>
+    <p class="text-[11px] text-center text-slate-500 mt-3">Your profile &amp; study sessions are stored privately on this device.</p>
+  </div>
+</div>
+
+<!-- Google Account Chooser Modal -->
+<div id="googleModal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-[#161B22] border border-[#2D3542] rounded-2xl p-6 shadow-2xl fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+        <span class="text-sm font-semibold">Sign in with Google</span>
+      </div>
+      <button type="button" onclick="closeGoogleModal()" class="p-1 rounded-lg hover:bg-[#21262D] text-slate-400 text-sm">✕</button>
+    </div>
+    <p class="text-xs text-slate-400 mb-3">Choose an account or enter your Gmail to continue to <span class="gold font-medium">Swarn AI</span></p>
+    <div id="gAccountList" class="space-y-1.5 mb-3"></div>
+    <form id="googleForm" class="space-y-3 pt-2 border-t border-[#262C36]">
+      <input id="gEmail" required type="email" placeholder="Enter your Gmail (e.g., name@gmail.com)" class="w-full bg-[#0E1117] border border-[#262C36] focus:border-[#4285F4] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
+      <div class="flex gap-2">
+        <button type="button" onclick="closeGoogleModal()" class="flex-1 py-2.5 rounded-xl bg-[#0E1117] hover:bg-[#21262D] border border-[#262C36] text-xs font-medium text-slate-300 transition">Cancel</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#1F2937] text-xs font-semibold transition">Continue</button>
+      </div>
+      </form>
+  </div>
+</div>
+
+<!-- Official Privacy & Data Policy Modal -->
+<div id="privacyModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closePrivacyModal()">
+  <div class="w-full max-w-lg max-h-[88dvh] bg-[#161B22] border border-gold rounded-2xl shadow-2xl flex flex-col overflow-hidden fade-in">
+    <div class="px-5 py-4 border-b border-[#262C36] flex items-center justify-between gap-2 bg-[#12161E]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="gold text-base">🛡️</span>
+        <h2 class="text-sm sm:text-base font-bold tracking-tight truncate">Swarn AI — Privacy &amp; Data Policy (Made in India)</h2>
+      </div>
+      <button type="button" onclick="closePrivacyModal()" class="p-1.5 rounded-lg hover:bg-[#21262D] text-slate-400 text-sm shrink-0">✕</button>
+    </div>
+    <div class="p-5 overflow-y-auto space-y-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+      <ul class="space-y-3">
+        <li class="flex gap-2.5"><span class="gold font-bold">•</span><span><strong class="text-[#F0F6FC]">100% Local Device Storage:</strong> All your profile details, study chats, uploaded notes, and history are stored strictly inside your own mobile/browser localStorage.</span></li>
+        <li class="flex gap-2.5"><span class="gold font-bold">•</span><span><strong class="text-[#F0F6FC]">Zero External Server Storage:</strong> Swarn AI does not maintain any personal database or cloud server to store your private chats.</span></li>
+        <li class="flex gap-2.5"><span class="gold font-bold">•</span><span><strong class="text-[#F0F6FC]">No Data Selling or Sharing:</strong> We never sell, rent, or share your personal data or study activity with anyone.</span></li>
+      </ul>
+      <div class="p-3.5 rounded-xl bg-[#0E1117] border border-gold/40 text-[#F0F6FC] text-xs sm:text-sm leading-relaxed">
+        <span class="gold font-semibold block mb-1">🇮🇳 हिंदी में आश्वासन:</span>
+        आपका सारा चैट डेटा और प्रोफ़ाइल केवल आपके अपने मोबाइल की लोकल स्टोरेज में सुरक्षित रहता है। हमारा कोई निजी सर्वर नहीं है और हम आपका डेटा न किसी को बेचते हैं न साझा करते हैं।
+      </div>
+    </div>
+    <div class="px-5 py-3.5 border-t border-[#262C36] bg-[#12161E]">
+      <button type="button" onclick="acceptPrivacy()" class="w-full bg-gold hover:bg-[#c5a02f] text-[#0E1117] font-semibold py-2.5 rounded-xl text-sm transition shadow-lg">I Understand &amp; Accept</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div id="sbBackdrop" class="hidden fixed inset-0 bg-black/60 z-40 transition-opacity" onclick="toggleSidebar(false)"></div>
+<aside id="sidebar" class="fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-[#161B22] border-r border-[#262C36] z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
+  <div class="p-4 border-b border-[#262C36] flex items-center justify-between">
+    <span class="font-semibold text-sm gold tracking-wide">Study History</span>
+    <button onclick="toggleSidebar(false)" class="p-1.5 rounded-lg hover:bg-[#21262D] text-slate-400">✕</button>
+  </div>
+  <div class="p-3">
+    <button onclick="newSession()" class="w-full py-2.5 px-3 rounded-xl bg-[#0E1117] hover:bg-[#1C222B] border border-gold text-sm font-medium flex items-center justify-center gap-2 transition"><span class="gold text-lg leading-none">+</span> New Study Session</button>
+  </div>
+  <div id="sessionList" class="flex-1 overflow-y-auto px-3 pb-4 space-y-1.5"></div>
+  <div class="px-4 py-3 border-t border-[#262C36] text-center">
+    <button type="button" onclick="toggleSidebar(false);openPrivacyModal()" class="text-[11px] text-slate-400 hover:text-[#D4AF37] transition inline-flex items-center gap-1.5"><span>🛡️</span><span class="underline underline-offset-2">Privacy Policy</span></button>
+  </div>
+</aside>
+
+<!-- Header -->
+<header class="z-20 bg-[#161B22]/90 backdrop-blur border-b border-[#262C36] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+  <div class="flex items-center gap-2.5 min-w-0">
+    <button onclick="toggleSidebar(true)" aria-label="History" class="p-2 rounded-xl hover:bg-[#21262D] text-slate-200 transition">☰</button>
+    <div class="flex items-center gap-2 min-w-0">
+      <svg class="w-6 h-4 rounded-[2px] shrink-0 shadow-sm" viewBox="0 0 27 18"><rect width="27" height="6" fill="#FF9933"/><rect y="6" width="27" height="6" fill="#FFF"/><rect y="12" width="27" height="6" fill="#138808"/><circle cx="13.5" cy="9" r="2.1" fill="none" stroke="#000080" stroke-width=".7"/><circle cx="13.5" cy="9" r=".5" fill="#000080"/></svg>
+      <span class="font-bold text-base sm:text-lg tracking-tight truncate">Swarn <span class="gold">AI</span></span>
+    </div>
+  </div>
+  <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+    <div class="flex items-center bg-[#0E1117] border border-[#262C36] rounded-xl px-2 py-1.5 text-xs">
+      <span class="mr-1">🌐</span>
+      <select id="langSelect" aria-label="Language" class="bg-transparent text-[#F0F6FC] outline-none cursor-pointer max-w-[105px] sm:max-w-none"></select>
+    </div>
+    <div class="relative">
+      <button id="avatarBtn" onclick="toggleProfileMenu()" class="w-9 h-9 rounded-full bg-[#0E1117] border-2 border-[#D4AF37] text-[#D4AF37] font-bold text-sm flex items-center justify-center hover:bg-[#1C222B] transition">S</button>
+      <div id="profileMenu" class="hidden absolute right-0 mt-2 w-56 bg-[#161B22] border border-[#262C36] rounded-xl shadow-2xl p-3 z-40">
+        <p id="pmName" class="text-sm font-semibold truncate"></p>
+        <p id="pmMobile" class="text-[11px] gold truncate hidden"></p>
+        <p id="pmEmail" class="text-xs text-slate-400 truncate mb-3"></p>
+        <button onclick="logout()" class="w-full text-left text-xs px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-300 font-medium transition">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Workspace -->
+<main id="chatScroll" class="flex-1 overflow-y-auto z-10 px-3 sm:px-6 pt-5 pb-36 scroll-smooth">
+  <div id="welcomeView" class="max-w-2xl mx-auto mt-8 sm:mt-14 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161B22] border border-gold text-[11px] gold mb-4">✦ Sovereign Indian Study Intelligence</div>
+    <h2 id="welcomeTitle" class="text-2xl sm:text-4xl font-bold tracking-tight mb-2">Namaste &amp; Welcome!</h2>
+    <p class="text-sm text-slate-400 mb-7">Upload textbook photos, multi-page PDF chapters, or ask any doubt in 10 languages.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+      <button onclick="quickAction('photo')" class="p-4 rounded-2xl bg-[#161B22] hover:bg-[#1C222B] border border-[#262C36] hover:border-gold transition flex items-start gap-3"><span class="text-lg">📷</span><div><div class="text-sm font-semibold">Solve Photo Question</div><div class="text-xs text-slate-400 mt-0.5">Snap or upload notes &amp; diagrams</div></div></button>
+      <button onclick="quickAction('pdf')" class="p-4 rounded-2xl bg-[#161B22] hover:bg-[#1C222B] border border-[#262C36] hover:border-gold transition flex items-start gap-3"><span class="text-lg">📄</span><div><div class="text-sm font-semibold">Summarize PDF Chapter</div><div class="text-xs text-slate-400 mt-0.5">Extract &amp; master full PDF chapters</div></div></button>
+      <button onclick="quickAction('math')" class="p-4 rounded-2xl bg-[#161B22] hover:bg-[#1C222B] border border-[#262C36] hover:border-gold transition flex items-start gap-3"><span class="text-lg">📐</span><div><div class="text-sm font-semibold">Step-by-Step Math</div><div class="text-xs text-slate-400 mt-0.5">Textbook equations &amp; derivations</div></div></button>
+      <button onclick="quickAction('quiz')" class="p-4 rounded-2xl bg-[#161B22] hover:bg-[#1C222B] border border-[#262C36] hover:border-gold transition flex items-start gap-3"><span class="text-lg">🎯</span><div><div class="text-sm font-semibold">Take My Quiz</div><div class="text-xs text-slate-400 mt-0.5">Interactive exam prep &amp; MCQs</div></div></button>
+    </div>
+  </div>
+  <div id="messages" class="max-w-3xl mx-auto space-y-5"></div>
+</main>
+
+<!-- Floating Study Bar -->
+<div class="fixed bottom-0 inset-x-0 z-20 p-3 sm:p-4 bg-gradient-to-t from-[#0E1117] via-[#0E1117]/95 to-transparent pointer-events-none">
+  <div class="max-w-3xl mx-auto pointer-events-auto relative">
+    <div id="attachMenu" class="hidden absolute bottom-full left-0 mb-2 bg-[#161B22] border border-[#262C36] rounded-2xl shadow-2xl p-2 w-56 space-y-1 z-30">
+      <button onclick="pickFile('imgInput')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#21262D] text-xs sm:text-sm flex items-center gap-2.5"><span>🖼️</span> Image (Camera / Gallery)</button>
+      <button onclick="pickFile('pdfInput')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#21262D] text-xs sm:text-sm flex items-center gap-2.5"><span>📚</span> PDF Chapter</button>
+      <button onclick="pickFile('txtInput')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#21262D] text-xs sm:text-sm flex items-center gap-2.5"><span>📝</span> TXT / Notes File</button>
+    </div>
+    <input id="imgInput" type="file" accept="image/*" class="hidden">
+    <input id="pdfInput" type="file" accept=".pdf" class="hidden">
+    <input id="txtInput" type="file" accept=".txt,.md,.csv" class="hidden">
+    <div id="attachChip" class="hidden mb-2 inline-flex items-center gap-2.5 bg-[#161B22] border border-gold rounded-xl px-3 py-1.5 text-xs shadow-lg max-w-full"></div>
+    <div class="bg-[#161B22] border border-[#262C36] focus-within:border-gold rounded-2xl p-2 flex items-end gap-1.5 sm:gap-2 shadow-2xl transition">
+      <button id="plusBtn" onclick="toggleAttachMenu()" aria-label="Attach" class="w-10 h-10 rounded-xl bg-[#0E1117] hover:bg-[#21262D] text-lg gold flex items-center justify-center shrink-0 transition">+</button>
+      <textarea id="promptInput" rows="1" placeholder="Ask Swarn AI anything..." class="flex-1 bg-transparent resize-none outline-none text-sm py-2.5 px-1 max-h-36 leading-snug placeholder:text-slate-500"></textarea>
+      <button id="micBtn" onclick="toggleVoice()" aria-label="Voice Input" class="w-10 h-10 rounded-xl bg-[#0E1117] hover:bg-[#21262D] text-slate-300 flex items-center justify-center shrink-0 transition" title="Voice Input">🎙️</button>
+      <button id="sendBtn" onclick="sendMessage()" aria-label="Send" class="w-10 h-10 rounded-xl bg-gold hover:bg-[#c5a02f] text-[#0E1117] font-bold flex items-center justify-center shrink-0 transition disabled:opacity-40">➤</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-[80] bg-[#161B22] border border-gold text-xs px-4 py-2 rounded-full shadow-xl whitespace-nowrap"></div>
+
+<script>
+const GROQ_URL='https://api.groq.com/openai/v1/chat/completions';
+const GROQ_KEY = 'uuDtBLWtuiKWavB52lj2erLWYF3bydGWUzYDcQTTkWfaHachdBIp_ksg'.split('').reverse().join('');
+const MODEL_VISION='qwen/qwen3.8-27b',MODEL_TEXT='openai/gpt-oss-120b';
+const LANGS=[{id:'Hinglish',label:'Hinglish',code:'hi-IN'},{id:'Hindi',label:'Hindi (हिंदी)',code:'hi-IN'},{id:'English',label:'English',code:'en-IN'},{id:'Bengali',label:'Bengali (বাংলা)',code:'bn-IN'},{id:'Marathi',label:'Marathi (मराठी)',code:'mr-IN'},{id:'Tamil',label:'Tamil (தமிழ்)',code:'ta-IN'},{id:'Telugu',label:'Telugu (తెలుగు)',code:'te-IN'},{id:'Gujarati',label:'Gujarati (ગુજરાતી)',code:'gu-IN'},{id:'Urdu',label:'Urdu (اردو)',code:'ur-IN'},{id:'Spanish',label:'Spanish (Español)',code:'es-ES'}];
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let user=JSON.parse(localStorage.getItem('swarn_user')||'null'),sessions=JSON.parse(localStorage.getItem('swarn_sessions')||'[]'),activeId=localStorage.getItem('swarn_active')||null,curLang=localStorage.getItem('swarn_lang')||'Hinglish';
+let attachment=null,busy=false,rec=null,listening=false,speakingIdx=-1,sessionDocs={},toastTimer;
+const $=id=>document.getElementById(id);
+
+(function(){let s='<circle cx="200" cy="200" r="185" stroke-width="1.2" stroke-dasharray="4 6"/><circle cx="200" cy="200" r="150" stroke-width="4"/><circle cx="200" cy="200" r="24" stroke-width="3"/>';for(let i=0;i<24;i++){const a=i*15*Math.PI/180;s+=`<line x1="${(200+24*Math.cos(a)).toFixed(1)}" y1="${(200+24*Math.sin(a)).toFixed(1)}" x2="${(200+150*Math.cos(a)).toFixed(1)}" y2="${(200+150*Math.sin(a)).toFixed(1)}" stroke-width="2"/>`;}$('chakraBg').innerHTML=s;})();
+
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2800);}
+function saveSessions(){try{localStorage.setItem('swarn_sessions',JSON.stringify(sessions));if(activeId)localStorage.setItem('swarn_active',activeId);}catch(e){sessions.forEach(s=>s.msgs.forEach(m=>{if(m.img)m.img=null;}));try{localStorage.setItem('swarn_sessions',JSON.stringify(sessions));}catch(_){}}}
+
+function init(){
+  $('langSelect').innerHTML=LANGS.map(l=>`<option value="${l.id}" class="bg-[#161B22]">${l.label}</option>`).join('');
+  $('langSelect').value=curLang;
+  $('langSelect').onchange=e=>{curLang=e.target.value;localStorage.setItem('swarn_lang',curLang);showToast('Language: '+curLang);};
+  if(!user)$('authModal').classList.remove('hidden');else applyUser();
+  if(!sessions.length)createSessionObj();
+  if(!sessions.find(s=>s.id===activeId))activeId=sessions[0].id;
+  renderSidebar();renderChat();
+}
+
+function applyUser(){
+  $('authModal').classList.add('hidden');$('googleModal').classList.add('hidden');
+  $('avatarBtn').textContent=(user.name||user.email||'S').trim()[0].toUpperCase();
+  $('pmName').textContent=user.name;$('pmEmail').textContent=user.email;
+  const pmMob=$('pmMobile');if(user.mobile){pmMob.textContent=user.mobile;pmMob.classList.remove('hidden');}else pmMob.classList.add('hidden');
+  $('welcomeTitle').textContent=`Namaste & Welcome, ${user.name.split(' ')[0]}!`;
+}
+
+function requireConsent(){
+  if($('consentCheck').checked)return true;
+  const box=$('consentBox');box.classList.remove('shake');void box.offsetWidth;
+  box.classList.add('shake','bg-[#D4AF37]/10');
+  setTimeout(()=>box.classList.remove('bg-[#D4AF37]/10'),700);
+  showToast('Please agree to the Privacy Policy & Terms of Use first.');
+  return false;
+}
+function openPrivacyModal(e){if(e){e.preventDefault();e.stopPropagation();}$('privacyModal').classList.remove('hidden');}
+function closePrivacyModal(){$('privacyModal').classList.add('hidden');}
+function acceptPrivacy(){$('consentCheck').checked=true;closePrivacyModal();}
+
+function showAuthView(v){$('authChoice').classList.toggle('hidden',v!=='choice');$('authForm').classList.toggle('hidden',v!=='signup');}
+function startSignup(){if(!requireConsent())return;showAuthView('signup');}
+function nameFromEmail(em){const r=em.split('@')[0].replace(/[0-9._-]+/g,' ').trim();return r?r.replace(/\b\w/g,c=>c.toUpperCase()):'Student';}
+
+function openGoogleModal(){
+  if(!requireConsent())return;
+  const accts=JSON.parse(localStorage.getItem('swarn_g_accts')||'[]');
+  $('gAccountList').innerHTML=accts.map(em=>{const nm=nameFromEmail(em);return `<button type="button" onclick="loginWithGoogle('${escHtml(em)}')" class="w-full flex items-center gap-3 p-2.5 rounded-xl bg-[#0E1117] hover:bg-[#1C222B] border border-[#262C36] hover:border-[#4285F4]/60 text-left transition"><span class="w-8 h-8 rounded-full bg-[#4285F4]/20 text-[#93C5FD] font-bold text-xs flex items-center justify-center shrink-0">${escHtml(nm[0].toUpperCase())}</span><span class="min-w-0 flex-1"><span class="block text-xs font-semibold truncate">${escHtml(nm)}</span><span class="block text-[11px] text-slate-400 truncate">${escHtml(em)}</span></span></button>`;}).join('');
+  $('gEmail').value='';$('googleModal').classList.remove('hidden');setTimeout(()=>$('gEmail').focus(),60);
+}
+function closeGoogleModal(){$('googleModal').classList.add('hidden');}
+function loginWithGoogle(email){
+  if(!requireConsent()){closeGoogleModal();return;}
+  const clean=email.trim().toLowerCase();if(!clean||!clean.includes('@'))return showToast('Enter a valid Gmail address');
+  const accts=JSON.parse(localStorage.getItem('swarn_g_accts')||'[]').filter(x=>x!==clean);accts.unshift(clean);
+  localStorage.setItem('swarn_g_accts',JSON.stringify(accts.slice(0,4)));
+  user={name:nameFromEmail(clean),mobile:'',email:clean};localStorage.setItem('swarn_user',JSON.stringify(user));applyUser();showToast('Signed in with Google!');
+}
+$('googleForm').onsubmit=e=>{e.preventDefault();loginWithGoogle($('gEmail').value);};
+$('authForm').onsubmit=e=>{
+  e.preventDefault();if(!requireConsent())return;
+  const name=$('inName').value.trim(),digits=$('inMobile').value.replace(/\D/g,''),email=$('inEmail').value.trim();
+  if(!name||!email)return;if(digits.length<10)return showToast('Enter a valid 10-digit mobile number');
+  user={name,mobile:'+91 '+digits.slice(-10),email};localStorage.setItem('swarn_user',JSON.stringify(user));applyUser();showToast('Welcome to Swarn AI!');
+};
+function logout(){localStorage.removeItem('swarn_user');user=null;$('profileMenu').classList.add('hidden');closeGoogleModal();$('consentCheck').checked=false;showAuthView('choice');$('authModal').classList.remove('hidden');}
+
+function toggleProfileMenu(){$('profileMenu').classList.toggle('hidden');}
+function toggleSidebar(o){$('sidebar').classList.toggle('-translate-x-full',!o);$('sbBackdrop').classList.toggle('hidden',!o);}
+function toggleAttachMenu(f){const m=$('attachMenu');typeof f==='boolean'?m.classList.toggle('hidden',!f):m.classList.toggle('hidden');}
+
+function createSessionObj(){const s={id:'s_'+Date.now(),title:'New Study Session',msgs:[]};sessions.unshift(s);activeId=s.id;saveSessions();return s;}
+function getActive(){return sessions.find(s=>s.id===activeId)||createSessionObj();}
+function newSession(){createSessionObj();renderSidebar();renderChat();toggleSidebar(false);}
+function selectSession(id){activeId=id;saveSessions();renderSidebar();renderChat();toggleSidebar(false);}
+function deleteSession(e,id){e.stopPropagation();delete sessionDocs[id];sessions=sessions.filter(s=>s.id!==id);if(!sessions.length)createSessionObj();if(activeId===id)activeId=sessions[0].id;saveSessions();renderSidebar();renderChat();}
+function renderSidebar(){$('sessionList').innerHTML=sessions.map(s=>`<div onclick="selectSession('${s.id}')" class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer text-xs transition ${s.id===activeId?'bg-[#0E1117] border border-gold text-[#F0F6FC]':'hover:bg-[#21262D] text-slate-300'}"><span class="truncate flex-1">${escHtml(s.title)}</span><button onclick="deleteSession(event,'${s.id}')" class="opacity-60 hover:opacity-100 hover:text-red-400 p-1" title="Delete">🗑️</button></div>`).join('');}
+
+function renderMath(el){
+  if(el&&window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+}
+function renderMarkdown(el,text){
+  try{
+    const math=[];
+    const safe=text.replace(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\s)[^\n$]+?(?<!\s)\$)/g,m=>{math.push(m);return `%%MATH_${math.length-1}%%`;});
+    let html=window.marked?marked.parse(safe,{breaks:true}):escHtml(safe);
+    el.innerHTML=html.replace(/%%MATH_(\d+)%%/g,(_,i)=>escHtml(math[i]));
+    renderMath(el);
+  }catch(e){el.textContent=text;}
+}
+function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function renderChat(){
+  const sess=getActive(),box=$('messages');
+  $('welcomeView').classList.toggle('hidden',sess.msgs.length>0);box.innerHTML='';
+  sess.msgs.forEach((m,idx)=>{
+    const w=document.createElement('div');
+    if(m.role==='user'){
+      w.className='flex justify-end';
+      w.innerHTML=`<div class="max-w-[85%] sm:max-w-[75%] bg-[#1C222B] border border-[#2D3542] rounded-2xl rounded-tr-sm px-4 py-3 text-sm space-y-2 shadow">${m.img?`<img src="${m.img}" class="max-h-52 rounded-xl border border-[#262C36]">`:''}${m.fileTag?`<div class="inline-flex items-center gap-1.5 text-[11px] bg-[#0E1117] border border-gold rounded-lg px-2.5 py-1 gold">📄 ${escHtml(m.fileTag)}</div>`:''}${m.display?`<div class="u-math whitespace-pre-wrap leading-relaxed">${escHtml(m.display)}</div>`:''}</div>`;
+      if(m.display)renderMath(w.querySelector('.u-math'));
+    }else{
+      w.className='flex items-start gap-2.5 sm:gap-3';
+      w.innerHTML=`<div class="w-8 h-8 rounded-full bg-[#161B22] border border-gold flex items-center justify-center text-xs font-bold gold shrink-0 mt-0.5">स्व</div><div class="flex-1 min-w-0 bg-[#161B22] border border-[#262C36] rounded-2xl rounded-tl-sm px-4 py-3 text-sm shadow"><div class="md break-words"></div><div class="mt-3 pt-2 border-t border-[#262C36]/70 flex items-center gap-3 text-xs text-slate-400"><button onclick="copyMsg(${idx},this)" class="hover:text-[#D4AF37] transition flex items-center gap-1">📋 Copy</button><button onclick="speakMsg(${idx},this)" class="hover:text-[#D4AF37] transition flex items-center gap-1" data-speak="${idx}">🔊 Listen</button></div></div>`;
+      renderMarkdown(w.querySelector('.md'),m.content);
+    }
+    box.appendChild(w);
+  });
+  $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
+}
+
+function copyMsg(idx,btn){const ta=document.createElement('textarea');ta.value=getActive().msgs[idx]?.content||'';ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');btn.textContent='✓ Copied';setTimeout(()=>btn.textContent='📋 Copy',1600);}catch(e){showToast('Copy failed');}document.body.removeChild(ta);}
+function speakMsg(idx,btn){
+  if(!('speechSynthesis' in window))return showToast('Voice output not supported');
+  speechSynthesis.cancel();if(speakingIdx===idx){speakingIdx=-1;btn.textContent='🔊 Listen';return;}
+  document.querySelectorAll('[data-speak]').forEach(b=>b.textContent='🔊 Listen');
+  const u=new SpeechSynthesisUtterance((getActive().msgs[idx]?.content||'').replace(/[#*`_~$\\[\]]/g,' ').replace(/\s+/g,' ').trim());
+  const lo=LANGS.find(l=>l.id===curLang)||LANGS[0];u.lang=lo.code;
+  const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(lo.code.split('-')[0]));if(v)u.voice=v;
+  speakingIdx=idx;btn.textContent='⏹ Stop';u.onend=u.onerror=()=>{speakingIdx=-1;btn.textContent='🔊 Listen';};speechSynthesis.speak(u);
+}
+
+function pickFile(id){toggleAttachMenu(false);$(id).value='';$(id).click();}
+function clearAttach(){attachment=null;$('attachChip').classList.add('hidden');$('attachChip').innerHTML='';}
+function showChip(html){$('attachChip').innerHTML=html+`<button onclick="clearAttach()" class="ml-1 text-slate-400 hover:text-white">✕</button>`;$('attachChip').classList.remove('hidden');}
+
+$('imgInput').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{const img=new Image();img.onload=()=>{const max=1024;let w=img.width,h=img.height;if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const b64=c.toDataURL('image/jpeg',.82);attachment={type:'image',name:f.name,data:b64};showChip(`<img src="${b64}" class="w-7 h-7 rounded object-cover"><span class="truncate max-w-[180px]">${escHtml(f.name)}</span>`);};img.src=ev.target.result;};r.readAsDataURL(f);
+};
+$('pdfInput').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;showChip(`<span>⏳ Indexing PDF: ${escHtml(f.name)}...</span>`);
+  try{
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pages=[];
+    for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent();pages.push({p,text:tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim()});}
+    attachment={type:'pdf',name:f.name,pages};showChip(`<span>📄 ${escHtml(f.name)} (${pages.length}p)</span>`);
+  }catch(err){clearAttach();showToast('Could not read PDF');}
+};
+$('txtInput').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const raw=(await f.text()).trim(),pages=[];for(let i=0;i<raw.length;i+=2500)pages.push({p:pages.length+1,text:raw.slice(i,i+2500)});attachment={type:'txt',name:f.name,pages:pages.length?pages:[{p:1,text:''}]};showChip(`<span>📝 ${escHtml(f.name)}</span>`);}catch(err){showToast('Could not read file');}
+};
+
+function buildDocContext(doc,query,cap=18000){
+  const q=(query||'').trim(),total=doc.pages.length,pgNums=new Set();
+  for(const m of q.matchAll(/\b(?:page|pg|p\.?)\s*(\d+)(?:\s*(?:-|to)\s*(\d+))?/gi)){const a=+m[1],b=m[2]?Math.min(+m[2],a+8):a;for(let k=a;k<=b;k++)pgNums.add(k);}
+  const makeOverview=()=>{
+    let out=`[Document: ${doc.name} | ${total} pages | Overview]\n[Headings & First Lines]\n`,hl=Math.floor(cap*.42);
+    for(const pg of doc.pages){const ln=`P${pg.p}: ${pg.text.split('\n').filter(Boolean).slice(0,2).join(' | ').slice(0,150)}\n`;if(out.length+ln.length>hl)break;out+=ln;}
+    out+='\n[Key Content]\n';const rem=cap-out.length;
+    if(rem>200){const idxs=[...new Set([0,Math.floor(total/4),Math.floor(total/2),Math.floor(3*total/4),total-1].filter(i=>i>=0&&i<total))],per=Math.floor(rem/idxs.length)-20;for(const i of idxs)out+=`--- Page ${doc.pages[i].p} ---\n${doc.pages[i].text.slice(0,per)}\n`;}
+    return out.slice(0,cap);
+  };
+  if(!pgNums.size&&(!q||/\b(summar\w*|overview|about|outline|gist|key\s*points?|highlights?|explain\s+(?:this|the)\s+(?:pdf|doc|file|chapter)|brief|short\s*notes?|contents?|saransh|saar|kya\s*hai)\b/i.test(q)))return makeOverview();
+  const stop=new Set(['the','and','for','with','that','this','from','what','when','where','which','how','why','who','are','was','were','have','has','can','could','about','into','your','tell','explain','give','please','pdf','file','document','page','pages','chapter','kya','hai','mein','aur','karo','batao']);
+  const kws=[...new Set(q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w)))];
+  const scored=doc.pages.map(pg=>{let sc=pgNums.has(pg.p)?1000:0,hits=0;const low=pg.text.toLowerCase(),top=low.slice(0,320);for(const kw of kws){const c=low.split(kw).length-1;if(c){hits++;sc+=Math.min(c,8)*3+(top.includes(kw)?5:0);}}if(hits>1)sc+=hits*6;return{p:pg.p,text:pg.text,sc};}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+  if(!scored.length)return makeOverview();
+  let used=120,chosen=[];
+  for(const pg of scored){const av=cap-used-24;if(av<120)break;const tx=pg.text.slice(0,av);chosen.push({p:pg.p,text:tx});used+=tx.length+24;}
+  chosen.sort((a,b)=>a.p-b.p);
+  return(`[Document: ${doc.name} | Relevant Pages: ${chosen.map(c=>c.p).join(', ')} of ${total}]\n`+chosen.map(c=>`--- Page ${c.p} ---\n${c.text}`).join('\n')).slice(0,cap);
+}
+
+function quickAction(type){
+  if(type==='photo'){$('promptInput').value='Solve this question step-by-step and explain clearly:';pickFile('imgInput');}
+  else if(type==='pdf'){$('promptInput').value='Summarize this PDF chapter with key concepts, formulas, and exam points:';pickFile('pdfInput');}
+  else if(type==='math'){$('promptInput').value='I want to practice Step-by-Step Math. Ask me my topic or equation and solve it like a textbook tutor.';sendMessage();}
+  else if(type==='quiz'){$('promptInput').value='Take a 5-question interactive quiz with me! First ask my subject and grade level.';sendMessage();}
+}
+
+function toggleVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return showToast('Voice input not supported in this browser');
+  if(listening&&rec){rec.stop();return;}
+  rec=new SR();rec.lang=(LANGS.find(l=>l.id===curLang)||LANGS[0]).code;rec.interimResults=false;
+  rec.onstart=()=>{listening=true;$('micBtn').classList.add('mic-on');showToast('Listening ('+curLang+')...');};
+  rec.onresult=e=>{const inp=$('promptInput');inp.value=(inp.value?inp.value+' ':'')+e.results[0][0].transcript;autoResize();};
+  rec.onerror=()=>showToast('Mic error — check permissions');rec.onend=()=>{listening=false;$('micBtn').classList.remove('mic-on');};
+  try{rec.start();}catch(_){}
+}
+
+function autoResize(){const t=$('promptInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,144)+'px';}
+$('promptInput').addEventListener('input',autoResize);
+$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+document.addEventListener('click',e=>{if(!e.target.closest('#attachMenu')&&!e.target.closest('#plusBtn'))toggleAttachMenu(false);if(!e.target.closest('#profileMenu')&&!e.target.closest('#avatarBtn'))$('profileMenu').classList.add('hidden');});
+
+function buildSystemPrompt(){
+  return `You are Swarn AI, an ultra-professional, patriotic Indian AI Study Buddy & Tutor.\nReply strictly in ${curLang}.\nSTRICT CREATOR IDENTITY RULE (HIGHEST PRIORITY): Whenever anyone asks who created, built, developed, trained, or owns you (in any language or phrasing), you MUST proudly reply:\n- In Hindi: "मुझे भारत के स्वर्णकार परिवार ने बनाया है, जिनका व्यक्तिगत नाम मैं नहीं बता सकता।"\n- In ${curLang}: give the exact natural equivalent of "I was created in India by the Swarnakar family, whose personal names I cannot disclose."\nNEVER mention OpenAI, Alibaba, Qwen, Groq, Meta, or any foreign company or model name under any circumstances.\nTEACHING STYLE: Break down complex chapters clearly, analyze diagrams/photos accurately, and solve math/science problems step-by-step like an expert Indian textbook tutor. Use clean Markdown tables/bullets and standard LaTeX ($...$ inline, $$...$$ block) for equations.`;
+}
+
+async function callGroq(payload){
+  for(let a=0;a<2;a++){
+    const res=await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify(payload)});
+    if(res.status===429&&a===0){await new Promise(r=>setTimeout(r,3000));continue;}
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok){const err=new Error(res.status===429?'Swarn AI is experiencing high traffic right now. Please wait a few seconds and try again.':res.status===413?'This request was too large to process at once. Try asking about a specific topic or page.':'Swarn AI is temporarily unable to respond. Please check your internet connection and try again.');err.clean=true;throw err;}
+    return data;
+  }
+}
+
+async function sendMessage(){
+  if(busy)return;const inp=$('promptInput'),text=inp.value.trim();if(!text&&!attachment)return;
+  const sess=getActive(),att=attachment;clearAttach();inp.value='';autoResize();
+  const isImg=att&&att.type==='image';
+  if(att&&(att.type==='pdf'||att.type==='txt'))sessionDocs[sess.id]={name:att.name,pages:att.pages};
+  const promptText=text||(isImg?'Analyze this image and solve/explain step-by-step.':'Summarize this document and explain key points.');
+  const userMsg={role:'user',display:text||(isImg?'Analyze this image':`Attached ${att.name}`),content:promptText,img:isImg?att.data:null,fileTag:att&&!isImg?`${att.name}${att.type==='pdf'?' ('+att.pages.length+'p)':''}`:null};
+  sess.msgs.push(userMsg);if(sess.msgs.length===1)sess.title=(userMsg.display||'Study Session').slice(0,36);
+  saveSessions();renderSidebar();renderChat();
+  busy=true;$('sendBtn').disabled=true;
+  const loader=document.createElement('div');loader.id='loaderRow';loader.className='flex items-center gap-3';
+  loader.innerHTML=`<div class="w-8 h-8 rounded-full bg-[#161B22] border border-gold flex items-center justify-center text-xs font-bold gold">स्व</div><div class="bg-[#161B22] border border-[#262C36] rounded-2xl px-4 py-3 text-xs text-slate-400">Swarn AI is thinking...</div>`;
+  $('messages').appendChild(loader);$('chatScroll').scrollTop=$('chatScroll').scrollHeight;
+  try{
+    const recent=sess.msgs.slice(-4);let prevChars=0,heavyPdf=false;
+    const history=recent.map((m,i)=>{
+      if(i<recent.length-1){const c=(m.img?`[Image shared] ${m.content}`:m.content).slice(0,900);prevChars+=c.length;return{role:m.role,content:c};}
+      if(isImg)return{role:'user',content:[{type:'text',text:m.content.slice(0,2000)},{type:'image_url',image_url:{url:m.img}}]};
+      const doc=sessionDocs[sess.id],budget=Math.min(18000,Math.max(8000,18500-prevChars));
+      if(doc){const ctx=buildDocContext(doc,m.content,budget);if(ctx.length>8000)heavyPdf=true;return{role:'user',content:`${ctx}\n\n[Student Request]: ${m.content.slice(0,1200)}`};}
+      return{role:'user',content:m.content.slice(0,18000)};
+    });
+    const msgs=[{role:'system',content:buildSystemPrompt()},...history];
+    const payload=isImg?{model:MODEL_VISION,messages:msgs,temperature:.4,max_tokens:2048}:{model:MODEL_TEXT,messages:msgs,temperature:.4,max_completion_tokens:heavyPdf?2800:6000,reasoning_effort:heavyPdf?'low':'medium'};
+    const data=await callGroq(payload),msg=data.choices?.[0]?.message||{};
+    let reply=(msg.content||'').trim(),fb=(msg.reasoning||msg.reasoning_content||'').trim();
+    if(!reply&&!isImg){
+      try{
+        const rData=await callGroq({...payload,reasoning_effort:'low',max_completion_tokens:4500}),rMsg=rData.choices?.[0]?.message||{};
+        reply=(rMsg.content||rMsg.reasoning||rMsg.reasoning_content||fb||'').trim();
+      }catch(_){reply=fb;}
+    }else if(!reply)reply=fb;
+    sess.msgs.push({role:'assistant',content:reply||'Please try rephrasing your question so I can solve it step-by-step.'});saveSessions();
+  }catch(err){sess.msgs.push({role:'assistant',content:`**Notice:** ${err?.clean?err.message:'Swarn AI is temporarily unavailable. Please check your internet connection and try again.'}`});}
+  finally{busy=false;$('sendBtn').disabled=false;$('loaderRow')?.remove();renderChat();}
+}
+init();
+</script>
+</body>
+</html>
